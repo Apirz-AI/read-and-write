@@ -8,7 +8,7 @@ param([switch]$NichtStarten, [switch]$KeinDesktop, [switch]$KeinAutostart)
 # 5) Desktop-Symbol, Startmenue, Autostart und Eintrag unter Apps anlegen
 # 6) Read und Write starten
 $ErrorActionPreference = "Continue"
-$version = "5.7"
+$version = "5.8"
 $quelle = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ziel = Join-Path $env:LOCALAPPDATA "Programs\Read und Write"
 $protokoll = Join-Path $env:TEMP "read-und-write-installation.txt"

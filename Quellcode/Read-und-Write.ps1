@@ -260,8 +260,8 @@ function Set-Symbol($zustand) {
     $BtnPause.Visibility = "Visible"
     $BtnMikro.Visibility = "Collapsed"
     $BtnStopp.Visibility = "Visible"
-    if ($zustand -eq "an") { $PauseIcon.Text = [char]0xE769; $PauseIcon.Foreground = "#FF5252" }
-    else { $PauseIcon.Text = [char]0xE768; $PauseIcon.Foreground = "#7ED67E" }
+    if ($zustand -eq "an") { $PauseIcon.Text = [char]0xE769; $PauseIcon.Foreground = $script:farbeRot }
+    else { $PauseIcon.Text = [char]0xE768; $PauseIcon.Foreground = $script:farbeGruen }
   } else {
     $BtnSpeak.Visibility = "Visible"
     $BtnPause.Visibility = "Collapsed"
@@ -810,6 +810,36 @@ public static class FensterApp {
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ResizeMode="NoResize" ShowInTaskbar="True">
   <Window.Resources>
+    <!-- Farben: werden je nach Darstellung (hell, dunkel, wie Windows) im Code gesetzt -->
+    <SolidColorBrush x:Key="B_Grund" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="B_Rand" Color="#3D3D3D"/>
+    <SolidColorBrush x:Key="B_Trenner" Color="#3A3A3A"/>
+    <SolidColorBrush x:Key="B_Griff" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="B_Symbol" Color="#EDEDED"/>
+    <SolidColorBrush x:Key="B_Hover" Color="#525252"/>
+    <SolidColorBrush x:Key="B_Druck" Color="#6E6E6E"/>
+    <SolidColorBrush x:Key="B_Feld" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="B_Menue" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="B_MenueHover" Color="#3F3F3F"/>
+    <SolidColorBrush x:Key="B_Leise" Color="#9A9A9A"/>
+    <Style x:Key="MenueStil" TargetType="ContextMenu">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{DynamicResource B_Symbol}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{DynamicResource B_Menue}" BorderBrush="{DynamicResource B_Rand}"
+                    BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="230">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Flach" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -823,10 +853,10 @@ public static class FensterApp {
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Rahmen" Property="Background" Value="#525252"/>
+                <Setter TargetName="Rahmen" Property="Background" Value="{DynamicResource B_Hover}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Rahmen" Property="Background" Value="#6E6E6E"/>
+                <Setter TargetName="Rahmen" Property="Background" Value="{DynamicResource B_Druck}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -834,7 +864,7 @@ public static class FensterApp {
       </Setter>
     </Style>
   </Window.Resources>
-  <Border Background="#2B2B2B" CornerRadius="8" BorderBrush="#3D3D3D" BorderThickness="1">
+  <Border Background="{DynamicResource B_Grund}" CornerRadius="8" BorderBrush="{DynamicResource B_Rand}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="32"/>
@@ -857,20 +887,20 @@ public static class FensterApp {
       <Rectangle x:Name="GripHit" Width="32" Height="32" Fill="Transparent"
                  HorizontalAlignment="Center" VerticalAlignment="Center"
                  Cursor="SizeAll" ToolTip="Ziehen zum Verschieben"/>
-      <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Fill="#8A8A8A"
+      <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource B_Griff}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
-      <Rectangle Grid.Column="1" Width="1" Fill="#3A3A3A" Margin="0,8,0,8"/>
+      <Rectangle Grid.Column="1" Width="1" Fill="{DynamicResource B_Trenner}" Margin="0,8,0,8"/>
       <Button x:Name="BtnZurueck" Grid.Column="2" Width="32" Style="{StaticResource Flach}" Visibility="Collapsed"
               VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip="10 Sekunden zurück">
-        <TextBlock Text="&#xEB9E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#E8E8E8"
+        <TextBlock Text="&#xEB9E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource B_Symbol}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
-      <Rectangle x:Name="TrennZurueck" Grid.Column="3" Width="1" Fill="#3A3A3A" Margin="0,8,0,8" Visibility="Collapsed"/>
+      <Rectangle x:Name="TrennZurueck" Grid.Column="3" Width="1" Fill="{DynamicResource B_Trenner}" Margin="0,8,0,8" Visibility="Collapsed"/>
       <Button x:Name="BtnSpeak" Grid.Column="4" Style="{StaticResource Flach}"
               VerticalAlignment="Stretch" VerticalContentAlignment="Center"
               ToolTip="Kopierten Text vorlesen">
         <TextBlock x:Name="SpkIcon" Text="&#xE767;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                   FontSize="16" Foreground="#F2F2F2"
+                   FontSize="16" Foreground="{DynamicResource B_Symbol}"
                    TextOptions.TextRenderingMode="Grayscale"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
@@ -881,18 +911,18 @@ public static class FensterApp {
                    FontSize="14" Foreground="#FF5252"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
-      <Rectangle Grid.Column="5" Width="1" Fill="#3A3A3A" Margin="0,8,0,8"/>
+      <Rectangle Grid.Column="5" Width="1" Fill="{DynamicResource B_Trenner}" Margin="0,8,0,8"/>
       <Button x:Name="BtnVor" Grid.Column="6" Width="32" Style="{StaticResource Flach}" Visibility="Collapsed"
               VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip="10 Sekunden vor">
-        <TextBlock Text="&#xEB9D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#E8E8E8"
+        <TextBlock Text="&#xEB9D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource B_Symbol}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
-      <Rectangle x:Name="TrennVor" Grid.Column="7" Width="1" Fill="#3A3A3A" Margin="0,8,0,8" Visibility="Collapsed"/>
+      <Rectangle x:Name="TrennVor" Grid.Column="7" Width="1" Fill="{DynamicResource B_Trenner}" Margin="0,8,0,8" Visibility="Collapsed"/>
       <Button x:Name="BtnMikro" Grid.Column="8" Style="{StaticResource Flach}"
               VerticalAlignment="Stretch" VerticalContentAlignment="Center"
               ToolTip="Diktieren: in ein Textfeld klicken, dann hier klicken und sprechen. Nochmal klicken beendet.">
         <TextBlock x:Name="MikroIcon" Text="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                   FontSize="16" Foreground="#F2F2F2"
+                   FontSize="16" Foreground="{DynamicResource B_Symbol}"
                    TextOptions.TextRenderingMode="Grayscale"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
@@ -900,16 +930,75 @@ public static class FensterApp {
               VerticalAlignment="Stretch" VerticalContentAlignment="Center"
               ToolTip="Vorlesen ganz stoppen">
         <TextBlock Text="&#xE71A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                   FontSize="14" Foreground="#E8E8E8"
+                   FontSize="14" Foreground="{DynamicResource B_Symbol}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Button>
-      <Rectangle Grid.Column="9" Width="1" Fill="#3A3A3A" Margin="0,8,0,8"/>
+      <Rectangle Grid.Column="9" Width="1" Fill="{DynamicResource B_Trenner}" Margin="0,8,0,8"/>
       <Button x:Name="BtnDots" Grid.Column="10" Content="&#x2022;&#x2022;&#x2022;" FontSize="10" FontWeight="Bold"
-              Foreground="White" Style="{StaticResource Flach}" Padding="0" Margin="0,0,0,2"
+              Foreground="{DynamicResource B_Symbol}" Style="{StaticResource Flach}" Padding="0" Margin="0,0,0,2"
               VerticalAlignment="Stretch" VerticalContentAlignment="Center"
               HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip="Menü">
         <Button.ContextMenu>
-          <ContextMenu x:Name="KnopfMenue" Placement="Bottom" HorizontalOffset="0" VerticalOffset="6" StaysOpen="True">
+          <ContextMenu x:Name="KnopfMenue" Style="{StaticResource MenueStil}" Placement="Bottom" HorizontalOffset="0" VerticalOffset="6" StaysOpen="True">
+            <ContextMenu.Resources>
+              <Style TargetType="MenuItem">
+                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                <Setter Property="Foreground" Value="{DynamicResource B_Symbol}"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                      <Border x:Name="Feld" Background="Transparent" CornerRadius="4" Padding="6,5,8,5" Margin="0,1,0,1">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBlock x:Name="Haken" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                     Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Hidden"/>
+                          <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"
+                                            TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                          <TextBlock x:Name="Pfeil" Grid.Column="2" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
+                                     Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" HorizontalAlignment="Right" Visibility="Collapsed"/>
+                          <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="8" VerticalOffset="-6" AllowsTransparency="True"
+                                 Focusable="False" PopupAnimation="None"
+                                 IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Border Background="{DynamicResource B_Menue}" BorderBrush="{DynamicResource B_Rand}"
+                                    BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="200">
+                              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </Border>
+                          </Popup>
+                        </Grid>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                          <Setter TargetName="Haken" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="True">
+                          <Setter TargetName="Pfeil" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                          <Setter TargetName="Feld" Property="Background" Value="{DynamicResource B_MenueHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                          <Setter Property="Foreground" Value="{DynamicResource B_Leise}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+              <Style TargetType="Separator">
+                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                      <Rectangle Height="1" Fill="{DynamicResource B_Trenner}" Margin="6,4,6,4"/>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ContextMenu.Resources>
             <MenuItem x:Name="MiAuto" Header="Auto-Vorlesen" IsCheckable="True" IsChecked="False"/>
             <MenuItem x:Name="MiStopp" Header="Stopp"/>
             <MenuItem x:Name="MiText" Header="Text zeigen" IsCheckable="True" IsChecked="False"/>
@@ -928,6 +1017,12 @@ public static class FensterApp {
             <MenuItem x:Name="MiSeraphina" Header="Stimme Seraphina  (Frau, lebendig)" IsCheckable="True"/>
             <MenuItem x:Name="MiFlorian" Header="Stimme Florian  (Mann, lebendig)" IsCheckable="True"/>
             <Separator/>
+            <MenuItem x:Name="MiThema" Header="Darstellung">
+              <MenuItem x:Name="MiThemaSystem" Header="Wie Windows" IsCheckable="True"
+                        ToolTip="Hell oder dunkel, je nachdem, was in Windows eingestellt ist"/>
+              <MenuItem x:Name="MiThemaHell" Header="Hell" IsCheckable="True"/>
+              <MenuItem x:Name="MiThemaDunkel" Header="Dunkel" IsCheckable="True"/>
+            </MenuItem>
             <MenuItem x:Name="MiAnleitung" Header="Anleitung"/>
             <MenuItem x:Name="MiExit" Header="Beenden"/>
           </ContextMenu>
@@ -941,24 +1036,24 @@ public static class FensterApp {
         </Grid.RowDefinitions>
         <TextBox x:Name="Klartext" Margin="8,4,8,4" AcceptsReturn="True" TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled"
-                 Background="#1E1E1E" Foreground="#E8E8E8"
-                 BorderBrush="#3D3D3D" BorderThickness="1" FontSize="12" Padding="4"
+                 Background="{DynamicResource B_Feld}" Foreground="{DynamicResource B_Symbol}"
+                 BorderBrush="{DynamicResource B_Rand}" CaretBrush="{DynamicResource B_Symbol}" BorderThickness="1" FontSize="12" Padding="4"
                  ToolTip="Zwischenspeicher, hier schreiben oder einsetzen. Mausrad scrollt, Bild auf und ab blättert."/>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,8">
           <Button x:Name="BtnLangsamer" Width="26" Height="24" Style="{StaticResource Flach}" ToolTip="Langsamer vorlesen">
-            <TextBlock Text="&#xE738;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="#E8E8E8"/>
+            <TextBlock Text="&#xE738;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource B_Symbol}"/>
           </Button>
           <TextBlock x:Name="TempoText" Text="Tempo 100 %" Width="78" TextAlignment="Center" VerticalAlignment="Center"
-                     FontSize="12" Foreground="#E8E8E8" ToolTip="Vorlese-Geschwindigkeit, bleibt gespeichert"/>
+                     FontSize="12" Foreground="{DynamicResource B_Symbol}" ToolTip="Vorlese-Geschwindigkeit, bleibt gespeichert"/>
           <Button x:Name="BtnSchneller" Width="26" Height="24" Style="{StaticResource Flach}" ToolTip="Schneller vorlesen">
-            <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="#E8E8E8"/>
+            <TextBlock Text="&#xE710;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource B_Symbol}"/>
           </Button>
         </StackPanel>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,0,10,8">
           <Button x:Name="BtnUebernehmen" Content="Vorlesen" MinWidth="80" Style="{StaticResource Flach}"
-                  FontSize="12" Foreground="#E8E8E8" ToolTip="Text aus diesem Feld vorlesen, er wird dabei auch in die Zwischenablage kopiert"/>
+                  FontSize="12" Foreground="{DynamicResource B_Symbol}" ToolTip="Text aus diesem Feld vorlesen, er wird dabei auch in die Zwischenablage kopiert"/>
           <Button x:Name="BtnTextZu" Content="Zuklappen" MinWidth="80" Margin="6,0,0,0" Style="{StaticResource Flach}"
-                  FontSize="12" Foreground="#E8E8E8"/>
+                  FontSize="12" Foreground="{DynamicResource B_Symbol}"/>
         </StackPanel>
       </Grid>
     </Grid>
@@ -991,6 +1086,10 @@ $MiConrad = $win.FindName("MiConrad")
 $MiFlorian = $win.FindName("MiFlorian")
 $MiExit = $win.FindName("MiExit")
 $MiAnleitung = $win.FindName("MiAnleitung")
+$MiThema = $win.FindName("MiThema")
+$MiThemaSystem = $win.FindName("MiThemaSystem")
+$MiThemaHell = $win.FindName("MiThemaHell")
+$MiThemaDunkel = $win.FindName("MiThemaDunkel")
 # Das Menue am Drei-Punkte-Knopf verankern, damit es direkt daneben aufgeht
 $KnopfMenue = $BtnDots.ContextMenu
 if (-not $KnopfMenue) { try { $KnopfMenue = $win.FindName("KnopfMenue") } catch {} }
@@ -1086,6 +1185,7 @@ $GripHit.Add_MouseLeftButtonDown({
 # jedem Klick in ein anderes Feld. Der Dienst bleibt nach dem ersten Start
 # geladen, damit jedes weitere Diktat sofort beginnt.
 # Farbe des Mikrofons: orange = Sprachmodell laedt, rot = hoert zu.
+$script:farbeRot = "#FF5252"; $script:farbeGruen = "#7ED67E"; $script:farbeOrange = "#FFB74D"
 $script:diktat = $false
 $script:hoerer = $null
 $script:hoerZustand = Join-Path $env:TEMP "auto-reading-hoeren.txt"
@@ -1093,13 +1193,13 @@ $script:hoerZuletzt = ""
 function Diktat-Anzeige {
   $z = $script:hoerZuletzt
   if (-not $script:diktat) {
-    $MikroIcon.Foreground = "#F2F2F2"
+    $MikroIcon.SetResourceReference([System.Windows.Controls.TextBlock]::ForegroundProperty, "B_Symbol")
     $BtnMikro.ToolTip = "Diktieren: in ein Textfeld klicken, dann hier klicken und sprechen. Nochmal klicken beendet."
   } elseif ($z -eq "laedt" -or $z -eq "") {
-    $MikroIcon.Foreground = "#FFB74D"
+    $MikroIcon.Foreground = $script:farbeOrange
     $BtnMikro.ToolTip = "Sprachmodell wird geladen, beim allerersten Mal dauert das etwa zwei Minuten"
   } else {
-    $MikroIcon.Foreground = "#FF5252"
+    $MikroIcon.Foreground = $script:farbeRot
     $BtnMikro.ToolTip = "Hört zu, klicken zum Beenden"
   }
 }
@@ -1373,6 +1473,71 @@ $MiAnleitung.Add_Click({
   $a = Join-Path $base "Anleitung.html"
   try { Start-Process $a } catch { Log-Zeile ("anleitung " + $_.Exception.Message) }
 })
+# --- Darstellung: hell, dunkel oder wie Windows ---
+# Leiste, Textfeld und Menue holen ihre Farben aus denselben Pinseln. Bei
+# "Wie Windows" wird alle zwei Sekunden nachgesehen, ob Windows umgestellt hat.
+$themaDatei = Join-Path $daten "thema.txt"
+$script:thema = "system"
+if (Test-Path $themaDatei) { try { $t = (Get-Content $themaDatei -Raw).Trim(); if ($t -in @("system", "hell", "dunkel")) { $script:thema = $t } } catch {} }
+$script:themaAktiv = ""
+function Windows-Hell {
+  try {
+    $w = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -ErrorAction Stop).AppsUseLightTheme
+    return ($w -eq 1)
+  } catch { return $false }
+}
+function Thema-Anwenden([bool]$immer = $false) {
+  $hell = $(if ($script:thema -eq "hell") { $true } elseif ($script:thema -eq "dunkel") { $false } else { Windows-Hell })
+  $name = $(if ($hell) { "hell" } else { "dunkel" })
+  if (-not $immer -and $name -eq $script:themaAktiv) { return }
+  $script:themaAktiv = $name
+  if ($hell) {
+    $f = @{ B_Grund = "#F3F3F3"; B_Rand = "#CFCFCF"; B_Trenner = "#D9D9D9"; B_Griff = "#8A8A8A"; B_Symbol = "#1F1F1F"
+            B_Hover = "#E2E2E2"; B_Druck = "#D2D2D2"; B_Feld = "#FFFFFF"; B_Menue = "#F3F3F3"; B_MenueHover = "#E2E2E2"; B_Leise = "#7A7A7A" }
+    $script:farbeRot = "#D32F2F"; $script:farbeGruen = "#2E8B47"; $script:farbeOrange = "#D9822B"
+  } else {
+    $f = @{ B_Grund = "#2B2B2B"; B_Rand = "#3D3D3D"; B_Trenner = "#3A3A3A"; B_Griff = "#8A8A8A"; B_Symbol = "#EDEDED"
+            B_Hover = "#525252"; B_Druck = "#6E6E6E"; B_Feld = "#1E1E1E"; B_Menue = "#2B2B2B"; B_MenueHover = "#3F3F3F"; B_Leise = "#9A9A9A" }
+    $script:farbeRot = "#FF5252"; $script:farbeGruen = "#7ED67E"; $script:farbeOrange = "#FFB74D"
+  }
+  foreach ($k in $f.Keys) {
+    # Ohne PSObject-Huelle ablegen, sonst kann WPF den Pinsel nicht benutzen
+    $b = [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString($f[$k]))
+    $b.Freeze()
+    $roh = $b.PSObject.BaseObject
+    $win.Resources.Remove($k)
+    $win.Resources.Add($k, $roh)
+    $KnopfMenue.Resources.Remove($k)
+    $KnopfMenue.Resources.Add($k, $roh)
+  }
+  # Farbige Zeichen, die gerade leuchten, in der neuen Farbe zeigen
+  if ($BtnPause.Visibility -eq "Visible") {
+    $PauseIcon.Foreground = $(if ($state.Pausiert) { $script:farbeGruen } else { $script:farbeRot })
+  }
+  Diktat-Anzeige
+  if ($script:onlineOffen) { $MikroIcon.Foreground = $script:farbeRot }
+}
+function Thema-Wahl-Anzeige {
+  $MiThemaSystem.IsChecked = ($script:thema -eq "system")
+  $MiThemaHell.IsChecked = ($script:thema -eq "hell")
+  $MiThemaDunkel.IsChecked = ($script:thema -eq "dunkel")
+  $MiThema.Header = "Darstellung: " + $(if ($script:thema -eq "system") { "wie Windows" } else { $script:thema })
+}
+function Thema-Wahl($t) {
+  $script:thema = $t
+  try { $t | Set-Content $themaDatei -Encoding ASCII } catch {}
+  Thema-Wahl-Anzeige
+  Thema-Anwenden $true
+}
+$MiThemaSystem.Add_Click({ Thema-Wahl "system" })
+$MiThemaHell.Add_Click({ Thema-Wahl "hell" })
+$MiThemaDunkel.Add_Click({ Thema-Wahl "dunkel" })
+Thema-Wahl-Anzeige
+Thema-Anwenden $true
+$script:themaTimer = New-Object System.Windows.Threading.DispatcherTimer
+$script:themaTimer.Interval = [TimeSpan]::FromSeconds(2)
+$script:themaTimer.Add_Tick({ if ($script:thema -eq "system") { Thema-Anwenden } })
+$script:themaTimer.Start()
 $MiExit.Add_Click({ Stop-Sprechen; $win.Close() })
 $win.Add_Closing({ Stop-Sprechen; Worker-Ende; Hoerer-Ende; if ($script:onlineOffen) { Eingabe-Schliessen }; Save-Position })
 $win.Add_LocationChanged({
@@ -1506,6 +1671,12 @@ if ($Selbsttest) {
     $knopf.RaiseEvent((New-Object System.Windows.RoutedEventArgs $ev))
   }
   function ST-Faktor { try { return [System.Windows.PresentationSource]::FromVisual($win).CompositionTarget.TransformToDevice.M11 } catch { return 1.0 } }
+  # Helligkeitsabstand zwischen Menuegrund und Menueschrift, 0 bis 1
+  function ST-Kontrast {
+    $g = $KnopfMenue.Resources["B_Menue"].Color; $t = $MiAuto.Foreground.Color
+    $hg = (0.299 * $g.R + 0.587 * $g.G + 0.114 * $g.B) / 255; $ht = (0.299 * $t.R + 0.587 * $t.G + 0.114 * $t.B) / 255
+    return [math]::Abs($hg - $ht)
+  }
   function ST-Ecke($el) { return $el.PointToScreen((New-Object System.Windows.Point 0, 0)) }
   # Wo liegt das offene Menue: "unten" oder "oben" an den Punkten, mit
   # 2 bis 20 Punkt Abstand, nah an den Punkten und ganz im Bild; sonst ""
@@ -1580,6 +1751,10 @@ if ($Selbsttest) {
     @{ N = "Textfenster: Vorlesen"; A = { $Klartext.Text = "Text aus dem Textfenster."; ST-Klick $BtnUebernehmen }; B = { $state.Speaking -and $state.LastClip -eq "Text aus dem Textfenster." }; F = 3 },
     @{ N = "Textfenster: Tempo-Knöpfe"; A = { Stop-Sprechen; $script:stMerk.tp = $script:tempo; ST-Klick $BtnLangsamer }; B = { $script:tempo -lt $script:stMerk.tp -and $TempoText.Text -like "*$($script:tempo)*" }; F = 2 },
     @{ N = "Textfenster zu, Knopf an alter Stelle"; A = { Set-Tempo $script:stTempo; ST-Klick $BtnTextZu }; B = { $win.Width -eq 133 -and [math]::Abs($win.Left - $script:stMerk.kx) -lt 1 -and [math]::Abs($win.Top - $script:stMerk.ky) -lt 1 }; F = 2 },
+    @{ N = "Darstellung hell: Leiste und Menü hell, Schrift dunkel"; A = { Thema-Wahl "hell"; ST-Klick $BtnDots }; B = { $KnopfMenue.IsOpen -and (ST-Kontrast) -gt 0.6 -and $win.Resources["B_Grund"].Color.ToString() -eq "#FFF3F3F3" -and $MiAuto.Foreground.Color.ToString() -eq "#FF1F1F1F" }; F = 3; D = { "Kontrast " + [math]::Round((ST-Kontrast), 2) } },
+    @{ N = "Darstellung dunkel: Leiste und Menü grau, Schrift hell"; A = { Thema-Wahl "dunkel" }; B = { $KnopfMenue.IsOpen -and (ST-Kontrast) -gt 0.6 -and $win.Resources["B_Grund"].Color.ToString() -eq "#FF2B2B2B" -and $MiAuto.Foreground.Color.ToString() -eq "#FFEDEDED" }; F = 3; D = { "Kontrast " + [math]::Round((ST-Kontrast), 2) } },
+    @{ N = "Darstellung wie Windows folgt der Windows-Einstellung"; A = { Thema-Wahl "system" }; B = { $script:themaAktiv -eq $(if (Windows-Hell) { "hell" } else { "dunkel" }) -and $MiThemaSystem.IsChecked -and ((Get-Content $themaDatei -Raw).Trim() -eq "system") }; F = 3; D = { "Windows ist " + $script:themaAktiv } },
+    @{ N = "Menü zu nach Darstellungs-Test"; A = { ST-Klick $BtnDots }; B = { -not $KnopfMenue.IsOpen }; F = 2 },
     @{ N = "Diktat-Auswahl gespeichert"; A = { $script:stMerk.dw = $script:diktatOnline; Diktat-Wahl $true }; B = { $MiOnline.IsChecked -and -not $MiOffline.IsChecked -and ((Get-Content $diktatDatei -Raw).Trim() -eq "online") }; F = 2 },
     @{ N = "Offline-Diktat: Dienst lädt und ist bereit"; A = { Diktat-Wahl $false }; B = { $z = ""; try { $z = (Get-Content $script:hoerZustand -Raw -Encoding UTF8).Trim() } catch {}; $script:stMerk.z = $z; $z -eq "bereit" }; F = 240; D = { "Zustand " + $script:stMerk.z } },
     @{ N = "Offline-Diktat: Mikrofon an und wieder aus"; A = { Diktat-Start }; B = { $z = ""; try { $z = (Get-Content $script:hoerZustand -Raw -Encoding UTF8).Trim() } catch {}; $script:stMerk.z = $z; $script:diktat -and $z -eq "hoert" }; F = 10; D = { "Zustand " + $script:stMerk.z } },

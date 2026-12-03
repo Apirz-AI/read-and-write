@@ -8,7 +8,7 @@ Ein kleiner schwebender Knopf am Bildschirmrand: Er liest kopierten Text mit nat
 
 <br clear="left">
 
-![Version](https://img.shields.io/badge/Version-5.7-black) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-black) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-black)
+![Version](https://img.shields.io/badge/Version-5.8-black) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-black) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-black)
 
 ---
 
@@ -25,7 +25,7 @@ Ein kleiner schwebender Knopf am Bildschirmrand: Er liest kopierten Text mit nat
 | ⋮ Griff | Knopf an eine beliebige Stelle ziehen, auch auf einen zweiten Bildschirm |
 | 🔊 Lautsprecher | Liest den kopierten Text vor (`Strg + C`, dann klicken) |
 | 🎤 Mikrofon | In ein Textfeld klicken, aufs Mikrofon klicken, sprechen. Nochmal klicken beendet. |
-| ⋯ Menü | Stimme, Tempo, Auto-Vorlesen, Diktier-Art |
+| ⋯ Menü | Stimme, Tempo, Auto-Vorlesen, Diktier-Art, Darstellung hell, dunkel oder wie Windows |
 
 Beim Vorlesen: 10 Sekunden zurück und vor, Pause, Stopp. Vier natürliche Stimmen (Katja, Seraphina, Conrad, Florian), Tempo von 70 bis 200 %. Satzzeichen beim Diktieren einfach ansagen: „Punkt“, „Komma“, „Fragezeichen“, „neue Zeile“.
 
