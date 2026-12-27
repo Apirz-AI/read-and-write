@@ -1,3 +1,5 @@
+**Deutsch** · [English](README.en.md)
+
 <img src="bilder/logo.png" alt="Read & Write Logo" width="128" align="left">
 
 # Read & Write
@@ -8,7 +10,7 @@ Ein kleiner schwebender Knopf am Bildschirmrand: Er liest kopierten Text mit nat
 
 <br clear="left">
 
-![Version](https://img.shields.io/badge/Version-5.8-black) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-black) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-black)
+![Version](https://img.shields.io/badge/Version-5.9-black) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-black) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-black)
 
 ---
 
@@ -35,11 +37,11 @@ Read & Write funktioniert mit und ohne Internet. Ist keine Verbindung da, schalt
 
 |  | Online | Lokal (offline) |
 |---|---|---|
-| **Diktieren** | Windows-Spracheingabe (wie `Windows + H`): sehr schnell und am genauesten | Läuft komplett auf deinem Rechner. Wörter erscheinen live, jeder Satz wird danach ausgebessert. Tempo und Genauigkeit hängen vom Prozessor ab. |
+| **Diktieren** | Windows-Spracheingabe (wie `Windows + H`): sehr schnell und am genauesten | Läuft komplett auf deinem Rechner mit dem Sprachmodell Parakeet V3 (dasselbe wie im Programm Handy). Wörter erscheinen live, jeder Satz ist nach etwa einer halben Sekunde ausgebessert, auch Fachbegriffe. |
 | **Vorlesen** | Natürliche Microsoft-Stimmen | Eingebaute Windows-Stimme, klingt einfacher |
 | **Datenschutz** | Text bzw. Sprache geht an Microsoft | Nichts verlässt den Rechner |
 
-**Empfehlung:** Für beste Ergebnisse online diktieren. Für vertrauliche Inhalte oder ohne Internet lokal.
+**Empfehlung:** Lokal ist seit Version 5.9 schnell und genau genug für den Alltag und hält alles auf dem Rechner. Online lohnt sich bei sehr langen Diktaten auf schwachen Rechnern.
 
 ## Installieren
 
@@ -59,12 +61,18 @@ Beim ersten Mal dauert die Installation einige Minuten, weil Python, Stimmen und
 |---|---|
 | `Read-und-Write.ps1` | Der schwebende Knopf (PowerShell, WPF) |
 | `speak.py` | Vorlese-Dienst (edge-tts), erzeugt Teile parallel für schnellen Start |
-| `hoeren.py` | Diktier-Dienst: Vosk schreibt live, Whisper bessert jeden Satz aus |
+| `hoeren.py` | Diktier-Dienst: Vosk schreibt live, Parakeet V3 bessert jeden Satz aus (Whisper als Rückfall) |
 | `Installieren.ps1` / `Deinstallieren.ps1` | Installation ohne Adminrechte, richtet bei Bedarf Python 3.12 ein |
 | `Setup.cs`, `Starter.cs` | Setup- und Start-Datei mit Logo |
 | `Setup-bauen.ps1` | Baut `Read & Write Setup.exe` mit dem C#-Compiler, der in Windows steckt |
 
-Verwendete Bausteine (eigene Lizenzen): [edge-tts](https://github.com/rany2/edge-tts), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Vosk](https://github.com/alphacep/vosk-api), [sounddevice](https://github.com/spatialaudio/python-sounddevice), [NumPy](https://numpy.org).
+Verwendete Bausteine (eigene Lizenzen): [edge-tts](https://github.com/rany2/edge-tts), [onnx-asr](https://github.com/istupakov/onnx-asr), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Vosk](https://github.com/alphacep/vosk-api), [sounddevice](https://github.com/spatialaudio/python-sounddevice), [NumPy](https://numpy.org). Sprachmodell: NVIDIA Parakeet TDT 0.6B V3 (Lizenz CC BY 4.0), wird bei der Installation geladen und nicht mit diesem Projekt verteilt.
+
+## Neu in 5.9
+
+- Lokales Diktieren mit Parakeet V3 statt Whisper: in Tests etwa viermal so schnell und fehlerfrei bei Fachbegriffen.
+- Fehlt Parakeet auf einem Rechner, springt automatisch Whisper ein.
+- Seit 5.8: Darstellung hell, dunkel oder wie Windows.
 
 ## Über das Projekt
 
@@ -74,4 +82,4 @@ Lizenz: [MIT](LICENSE). Frei nutzbar und veränderbar, auch kommerziell, mit Nam
 
 ---
 
-<sub>**English:** Read & Write is a floating button for Windows that reads copied text aloud and lets you dictate into any text field. Online mode uses Windows voice typing and natural Microsoft voices for the best results; offline mode runs fully on your PC (Vosk + Whisper), with speed depending on your CPU. German interface. Install via `download/Read & Write Setup.exe`. MIT licensed.</sub>
+<sub>English version: [README.en.md](README.en.md)</sub>

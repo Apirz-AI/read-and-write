@@ -3,9 +3,11 @@
 # man spricht. Zwei Erkenner arbeiten zusammen:
 # - Vosk erkennt Wort fuer Wort in Echtzeit und tippt sofort einen Entwurf.
 #   Vosk erfindet nichts: hoert es keine Woerter, wird auch nichts geschrieben.
-# - Whisper "small" hoert jeden fertigen Satz genau nach und korrigiert den
-#   Entwurf per Ruecktaste, mit Grossschreibung und Satzzeichen.
-#   Erfindet Whisper Saetze wie "Vielen Dank", die Vosk nicht gehoert hat,
+# - Parakeet V3 (dasselbe Modell wie im Programm Handy) hoert jeden fertigen
+#   Satz genau nach und korrigiert den Entwurf per Ruecktaste, mit
+#   Grossschreibung und Satzzeichen. Laeuft schnell auf dem Prozessor.
+#   Fehlt Parakeet, springt Whisper "small" ein wie bisher.
+#   Erfindet der Erkenner Saetze wie "Vielen Dank", die Vosk nicht gehoert hat,
 #   gilt der Vosk-Text.
 # - Satzzeichen setzt Whisper selbst. Sagt man sie an, gilt das Angesagte:
 #   Punkt, Komma, Fragezeichen, Ausrufezeichen, Doppelpunkt, Semikolon,
@@ -35,6 +37,8 @@ ZUSTAND = os.path.join(TEMP, "auto-reading-hoeren.txt")
 PROTOKOLL = os.path.join(TEMP, "auto-reading-hoeren.log")
 TEST = os.environ.get("HOEREN_TEST") == "1"   # nur protokollieren, nicht tippen
 MODELL = os.environ.get("HOEREN_MODELL", "small")       # bessert fertige Saetze aus, genauer als "base"
+ENGINE = os.environ.get("HOEREN_ENGINE", "parakeet")   # parakeet oder whisper
+PARAKEET = "nemo-parakeet-tdt-0.6b-v3"
 DATEI = os.environ.get("HOEREN_DATEI", "")              # Selbsttest: Tondatei statt Mikrofon
 VOSK_SPRACHE = "de"                                     # kleines deutsches Vosk-Modell
 
@@ -395,12 +399,11 @@ def faeden(kerne):
 
 def main():
     zustand("laedt")
-    log("start, modell %s und vosk" % MODELL)
+    log("start, erkenner %s und vosk" % ENGINE)
     try:
         import json
         import sounddevice as sd
         import vosk
-        from faster_whisper import WhisperModel
     except Exception as e:
         zustand("fehler Sprachpakete fehlen, bitte neu installieren")
         log("import %r" % e)
@@ -410,12 +413,25 @@ def main():
         vosk.SetLogLevel(-1)
         vmodell = vosk.Model(lang=VOSK_SPRACHE)
         kerne = os.cpu_count() or 4
-        modell = WhisperModel(MODELL, device="cpu", compute_type="int8", cpu_threads=faeden(kerne))
-        modelle = {MODELL: modell}
+        # Zuerst Parakeet. Geht das nicht (Paket oder Modell fehlt), Whisper.
+        pmodell = None
+        if ENGINE == "parakeet":
+            try:
+                import onnx_asr
+                pmodell = onnx_asr.load_model(PARAKEET, quantization="int8")
+                pmodell.recognize(np.zeros(RATE // 2, dtype="float32"), sample_rate=RATE)
+            except Exception as e:
+                log("parakeet nicht verfuegbar, whisper springt ein: %r" % e)
+                pmodell = None
+        modelle = {}
+        kurz = {"sek": 0, "zurueck": None}
+        if pmodell is None:
+            from faster_whisper import WhisperModel
+            modell = WhisperModel(MODELL, device="cpu", compute_type="int8", cpu_threads=faeden(kerne))
+            modelle[MODELL] = modell
         # Kurzes Fenster einschalten und einmal pruefen. Klappt es mit dieser
         # Fassung der Bibliothek nicht, laeuft alles wie bisher mit 30 Sekunden.
-        kurz = {"sek": 0, "zurueck": None}
-        if 0 < FENSTER < 30:
+        if pmodell is None and 0 < FENSTER < 30:
             kurz["zurueck"] = fenster_setzen(FENSTER)
             if kurz["zurueck"]:
                 try:
@@ -426,7 +442,10 @@ def main():
                 except Exception as e:
                     log("kurzes fenster abgeschaltet: %r" % e)
                     kurz["zurueck"]()
-        log("modelle geladen in %.1fs, fenster %ds, %d faeden" % (time.time() - t0, kurz["sek"] or 30, faeden(kerne)))
+        if pmodell is not None:
+            log("modelle geladen in %.1fs, parakeet v3" % (time.time() - t0))
+        else:
+            log("modelle geladen in %.1fs, whisper, fenster %ds, %d faeden" % (time.time() - t0, kurz["sek"] or 30, faeden(kerne)))
     except Exception as e:
         zustand("fehler Sprachmodell konnte nicht geladen werden, beim ersten Start wird Internet gebraucht")
         log("modell %r" % e)
@@ -465,10 +484,18 @@ def main():
 
     # Schafft der Rechner das genaue Modell nicht schnell genug, wird auf
     # das schnellere "base" gewechselt, damit das Ausbessern nie hinterherhinkt
-    tempo = {"modell": MODELL}
+    tempo = {"modell": "parakeet" if pmodell is not None else MODELL}
     kontext = {"text": ""}           # das zuletzt Diktierte, fuer Whisper
 
     def erkenne(audio, kontext=""):
+        if pmodell is not None:
+            spitze = float(np.max(np.abs(audio))) if len(audio) else 0.0
+            if 0 < spitze < 0.5:
+                audio = (audio * (0.5 / spitze)).astype("float32")
+            # Etwas Stille davor und dahinter, damit Anfang und Ende sicher kommen
+            rand = np.zeros(int(RATE * 0.2), dtype="float32")
+            return str(pmodell.recognize(np.concatenate([rand, audio, rand]), sample_rate=RATE)).strip()
+        from faster_whisper import WhisperModel
         m = modelle.get(tempo["modell"])
         if m is None:
             m = WhisperModel(tempo["modell"], device="cpu", compute_type="int8", cpu_threads=faeden(kerne))
@@ -558,12 +585,12 @@ def main():
                     kontext["text"] = (kontext["text"] + " " + text).strip()[-KONTEXT_LAENGE:]
                 kern, zeichen = satzschluss(text)
                 schluss = schluss_gilt(kern, zeichen)
-                log("satz %d in %.1fs mit %s: whisper %r -> %r" % (nr, dauer, tempo["modell"], wtext, kern + schluss))
+                log("satz %d in %.1fs mit %s: erkannt %r -> %r" % (nr, dauer, tempo["modell"], wtext, kern + schluss))
                 schreiber.setze(nr, kern, True, schluss)
                 # Der erste Satz zaehlt nicht, da waermt sich das Modell noch auf
                 laenge = len(audio) / RATE
                 tempo["saetze"] = tempo.get("saetze", 0) + 1
-                if tempo["modell"] != "base" and tempo["saetze"] > 1 and laenge > 0 and dauer > max(4.0, laenge * 1.5):
+                if tempo["modell"] not in ("base", "parakeet") and tempo["saetze"] > 1 and laenge > 0 and dauer > max(4.0, laenge * 1.5):
                     tempo["modell"] = "base"
                     log("zu langsam, ab jetzt base")
             except Exception as e:

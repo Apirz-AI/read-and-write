@@ -24,7 +24,7 @@ foreach ($n in @("Read & Write.lnk", "Auto Reading.lnk")) {
 # Angeheftetes Taskleisten-Symbol zeigt sonst ins Leere
 Remove-Item (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Read & Write.lnk") -Force -ErrorAction SilentlyContinue
 # Heruntergeladene Sprachmodelle von Read & Write (etwa 700 MB)
-foreach ($m in @("models--Systran--faster-whisper-small", "models--Systran--faster-whisper-base")) {
+foreach ($m in @("models--istupakov--parakeet-tdt-0.6b-v3-onnx", "models--Systran--faster-whisper-small", "models--Systran--faster-whisper-base")) {
   Remove-Item (Join-Path $env:USERPROFILE ".cache\huggingface\hub\$m") -Recurse -Force -ErrorAction SilentlyContinue
 }
 Get-ChildItem (Join-Path $env:USERPROFILE ".cache\vosk") -Filter "vosk-model-small-de*" -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }

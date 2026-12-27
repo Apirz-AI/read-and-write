@@ -8,7 +8,7 @@ param([switch]$NichtStarten, [switch]$KeinDesktop, [switch]$KeinAutostart)
 # 5) Desktop-Symbol, Startmenue, Autostart und Eintrag unter Apps anlegen
 # 6) Read und Write starten
 $ErrorActionPreference = "Continue"
-$version = "5.8"
+$version = "5.9"
 $quelle = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ziel = Join-Path $env:LOCALAPPDATA "Programs\Read und Write"
 $protokoll = Join-Path $env:TEMP "read-und-write-installation.txt"
@@ -89,11 +89,11 @@ function Installiere-Python {
 function Richte-Pakete-Ein($py) {
   & $py -m pip --version 2>&1 | Out-Null
   if ($LASTEXITCODE -ne 0) { & $py -m ensurepip --user 2>&1 | Out-Null }
-  & $py -m pip install --user --upgrade --disable-pip-version-check --quiet --no-warn-script-location edge-tts faster-whisper sounddevice numpy vosk 2>&1 | Out-File -Append $protokoll -Encoding UTF8
+  & $py -m pip install --user --upgrade --disable-pip-version-check --quiet --no-warn-script-location edge-tts faster-whisper "onnx-asr[cpu,hub]" sounddevice numpy vosk 2>&1 | Out-File -Append $protokoll -Encoding UTF8
   $stufe = 0
   $null = & $py -c "import edge_tts" 2>$null
   if ($LASTEXITCODE -eq 0) { $stufe = 1 }
-  $null = & $py -c "import faster_whisper, sounddevice, vosk" 2>$null
+  $null = & $py -c "import faster_whisper, onnx_asr, sounddevice, vosk" 2>$null
   if ($LASTEXITCODE -eq 0 -and $stufe -eq 1) { $stufe = 2 }
   return $stufe
 }
@@ -124,7 +124,7 @@ if ($python -eq "") {
   if ($stufe -ge 2) {
     Meldung "Sprachmodell wird geladen, beim ersten Mal etwa zwei Minuten."
     $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"
-    $null = & $python -c "import vosk; vosk.SetLogLevel(-1); vosk.Model(lang='de'); from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); WhisperModel('base', device='cpu', compute_type='int8')" 2>$null
+    $null = & $python -c "import vosk; vosk.SetLogLevel(-1); vosk.Model(lang='de'); import onnx_asr; onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v3', quantization='int8')" 2>$null
     if ($LASTEXITCODE -eq 0) { Meldung "Spracherkennung bereit." } else { Meldung "HINWEIS: Sprachmodell wird beim ersten Diktat geladen." }
   } else { Meldung "HINWEIS: Offline-Diktat nicht verfügbar, online diktieren geht trotzdem." }
 }
